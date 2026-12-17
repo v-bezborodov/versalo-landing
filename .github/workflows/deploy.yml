@@ -1,0 +1,48 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build site folder with absolute URLs
+        env:
+          # Repository variable BASE_URL wins; otherwise the Pages URL of this repo.
+          BASE_URL: ${{ vars.BASE_URL || steps.pages.outputs.base_url }}
+        run: |
+          mkdir _site
+          cp index.html main.js favicon.svg favicon.png og-image.png robots.txt sitemap.xml _site/
+          node scripts/set-base-url.mjs "$BASE_URL" --dir _site
+          ! grep -r "BASE_URL.example" _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
