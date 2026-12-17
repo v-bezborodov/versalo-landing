@@ -54,3 +54,13 @@ test('robots.txt and favicon are served', async ({ request }) => {
   expect((await request.get('robots.txt')).ok()).toBe(true);
   expect((await request.get('favicon.svg')).ok()).toBe(true);
 });
+
+test('PNG touch icon is linked and is a 180x180 PNG', async ({ page, request }) => {
+  const href = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  expect(href).toBe('favicon.png');
+  const res = await request.get(href);
+  expect(res.ok()).toBe(true);
+  const buf = await res.body();
+  expect(buf.readUInt32BE(16)).toBe(180);
+  expect(buf.readUInt32BE(20)).toBe(180);
+});

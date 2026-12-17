@@ -6,7 +6,10 @@
   "type": "module",
   "scripts": {
     "serve": "node scripts/serve.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "set-base-url": "node scripts/set-base-url.mjs",
+    "make-images": "node scripts/make-og-image.mjs",
+    "lhci": "lhci autorun"
   },
   "engines": {
     "node": ">=20"
