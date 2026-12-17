@@ -1,6 +1,6 @@
 # Versalo – landing page
 
-One-page landing for **Versalo**, a fictional Shopify app that translates a store into 30 languages in one click. It's for Shopify store owners. It's a static site: plain HTML, inline CSS, and about 2 KB of deferred vanilla JS. No framework, web fonts, CDN, or third-party scripts.
+One-page landing for **Versalo**, a fictional Shopify app that translates a store into 30 languages in one click. It's for Shopify store owners. It's a static site: plain HTML, inline CSS, and under 4 KB of deferred vanilla JS. No framework, web fonts, CDN, or third-party scripts.
 
 | File | Purpose |
 | --- | --- |

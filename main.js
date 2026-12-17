@@ -17,7 +17,18 @@
 
   var form = document.getElementById('signup-form');
   var status = document.getElementById('form-status');
-  if (!form || !status) return;
+  var errorsLive = document.getElementById('form-errors');
+  if (!form || !status || !errorsLive) return;
+
+  // Errors are announced through an assertive live region, so screen reader
+  // users hear them even when focus does not move (e.g. Enter in the field
+  // that is already the first invalid one). Cleared first so a repeat is re-read.
+  var announceTimer;
+  function announce(message) {
+    clearTimeout(announceTimer);
+    errorsLive.textContent = '';
+    if (message) announceTimer = setTimeout(function () { errorsLive.textContent = message; }, 100);
+  }
 
   var fields = [
     { input: document.getElementById('name'), error: document.getElementById('name-error'), validate: validateName },
@@ -34,6 +45,21 @@
   form.addEventListener('focusin', function (event) {
     if (event.target !== button) pressingSubmit = false;
   });
+  // If the press ends without a submit (dragged away, touch scroll, right click),
+  // clear the flag after any pending click/submit has run and re-check the
+  // fields whose blur check was skipped.
+  function endPress() {
+    setTimeout(function () {
+      if (!pressingSubmit) return;
+      pressingSubmit = false;
+      if (!attempted || submitted) return;
+      fields.forEach(function (field) {
+        if (field.input !== document.activeElement) check(field);
+      });
+    }, 0);
+  }
+  document.addEventListener('pointerup', endPress);
+  document.addEventListener('pointercancel', endPress);
 
   function check(field) {
     var message = field.validate(field.input.value);
@@ -56,13 +82,19 @@
     attempted = true;
 
     var firstInvalid = null;
+    var messages = [];
     fields.forEach(function (field) {
-      if (!check(field) && !firstInvalid) firstInvalid = field.input;
+      if (!check(field)) {
+        if (!firstInvalid) firstInvalid = field.input;
+        messages.push(field.error.textContent);
+      }
     });
     if (firstInvalid) {
       firstInvalid.focus();
+      announce(messages.join(' '));
       return;
     }
+    announce('');
 
     submitted = true;
     button.disabled = true;

@@ -147,3 +147,32 @@ test('after a failed submit, fixing both fields and clicking submit succeeds in 
   await expect(page.locator('#form-status')).toBeVisible();
   expect(await dataLayer(page)).toEqual([LEAD]);
 });
+
+test('failed submit announces errors in an assertive live region even if focus does not move', async ({ page }) => {
+  const live = page.locator('#form-errors');
+  await expect(live).toHaveAttribute('role', 'alert');
+  await expect(live).toHaveText('');
+  await page.locator('#name').focus();
+  await page.locator('#name').press('Enter');
+  await expect(page.locator('#name')).toBeFocused();
+  await expect(live).toContainText('Enter your name.');
+  await expect(live).toContainText('email');
+  await page.locator('#name').fill('Jo');
+  await page.locator('#email').fill('jo@shop.com');
+  await page.locator('#email').press('Enter');
+  await expect(live).toHaveText('');
+});
+
+test('pressing submit then dragging away does not leave a stale error', async ({ page }) => {
+  await submit(page);
+  await page.locator('#name').fill('Jo');
+  const box = await page.locator('#signup-form button[type="submit"]').boundingBox();
+  await page.mouse.move(box.x + 5, box.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 5, box.y - 200);
+  await page.mouse.up();
+  await page.locator('h1').click();
+  await expect(page.locator('#name-error')).toBeHidden();
+  await expect(page.locator('#name')).toHaveAttribute('aria-invalid', 'false');
+  expect(await dataLayer(page)).toEqual([]);
+});

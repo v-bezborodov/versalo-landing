@@ -64,3 +64,11 @@ test('no third-party scripts and dataLayer defined before any script', async ({ 
   expect(info.external).toEqual([]);
   expect(info.isArray).toBe(true);
 });
+
+test('pricing CTA brings the form fields into view on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await page.locator('#pricing .plan a[href="#signup"]').click();
+  await expect(page.locator('#name')).toBeInViewport();
+  await expect(page.locator('#signup-form button[type="submit"]')).toBeInViewport();
+});
