@@ -25,6 +25,15 @@
   ];
   var attempted = false;
   var submitted = false;
+  // While the submit button is being pressed, skip blur validation: hiding an
+  // error would shift the button between mousedown and mouseup and swallow the
+  // click. The submit handler validates every field anyway.
+  var pressingSubmit = false;
+  var button = form.querySelector('button[type="submit"]');
+  button.addEventListener('pointerdown', function () { pressingSubmit = true; });
+  form.addEventListener('focusin', function (event) {
+    if (event.target !== button) pressingSubmit = false;
+  });
 
   function check(field) {
     var message = field.validate(field.input.value);
@@ -36,12 +45,13 @@
 
   fields.forEach(function (field) {
     field.input.addEventListener('blur', function () {
-      if (attempted && !submitted) check(field);
+      if (attempted && !submitted && !pressingSubmit) check(field);
     });
   });
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
+    pressingSubmit = false;
     if (submitted) return;
     attempted = true;
 
@@ -55,7 +65,7 @@
     }
 
     submitted = true;
-    form.querySelector('button[type="submit"]').disabled = true;
+    button.disabled = true;
     window.dataLayer.push({ event: 'generate_lead', plan: 'starter' });
 
     var name = fields[0].input.value.trim();

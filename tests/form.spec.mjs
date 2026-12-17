@@ -138,3 +138,12 @@ test('Enter in the email field submits the form', async ({ page }) => {
   expect(await dataLayer(page)).toEqual([LEAD]);
   expect(await page.evaluate(() => window.__marker)).toBe('alive');
 });
+
+test('after a failed submit, fixing both fields and clicking submit succeeds in one click', async ({ page }) => {
+  await submit(page);
+  await page.locator('#name').fill('Jo');
+  await page.locator('#email').fill('jo@shop.com');
+  await submit(page);
+  await expect(page.locator('#form-status')).toBeVisible();
+  expect(await dataLayer(page)).toEqual([LEAD]);
+});
