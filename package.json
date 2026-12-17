@@ -1,0 +1,19 @@
+{
+  "name": "versalo-landing",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Versalo one-page landing (static, GitHub Pages)",
+  "type": "module",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "playwright test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.17.0",
+    "@playwright/test": "^1.66.0"
+  }
+}
